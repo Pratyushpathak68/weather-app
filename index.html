@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.5s ease;
+        }
+        /* Simple spinner animation */
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid #ffffff;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        /* Weather card transition */
+        #weather-card {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-md mx-auto">
+        <!-- Main Application Card -->
+        <div class="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-6 md:p-8 text-white">
+
+            <!-- Header and Search -->
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+                 <h1 class="text-2xl font-bold">Weather</h1>
+                 <div class="relative w-full sm:w-auto">
+                    <input type="text" id="city-input" placeholder="Enter city name..." class="w-full bg-white/20 placeholder-white/60 text-white rounded-lg py-2 pl-4 pr-10 focus:outline-none focus:ring-2 focus:ring-sky-400">
+                    <button id="search-btn" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-sky-500 rounded-md hover:bg-sky-600 transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-white"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </button>
+                 </div>
+            </div>
+
+            <!-- Message/Loading Display -->
+            <div id="message-container" class="text-center py-8">
+                 <p id="message-text" class="text-lg text-white/80">Enter a city to get the weather.</p>
+                 <div id="loader" class="spinner mx-auto hidden"></div>
+            </div>
+            
+            <!-- Weather Data Card -->
+            <div id="weather-card" class="hidden opacity-0 transform scale-95">
+                <!-- Location and Time -->
+                <div class="text-center mb-6">
+                    <h2 id="city-name" class="text-3xl font-bold tracking-wide">--</h2>
+                    <p id="country-name" class="text-white/70">--</p>
+                </div>
+                
+                <!-- Main Temperature and Condition -->
+                <div class="flex flex-col items-center mb-6">
+                    <img id="weather-icon" src="https://placehold.co/64x64/000000/FFFFFF?text=?" alt="Weather condition icon" class="w-20 h-20 -mt-2 -mb-2">
+                    <p id="temperature" class="text-7xl font-bold">--°C</p>
+                    <p id="condition" class="text-lg font-medium text-sky-300">--</p>
+                </div>
+
+                <!-- Additional Details Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 text-center bg-white/10 rounded-lg p-4">
+                    <div>
+                        <p class="text-sm text-white/70">Feels Like</p>
+                        <p id="feels-like" class="font-semibold text-lg">--°C</p>
+                    </div>
+                     <div>
+                        <p class="text-sm text-white/70">Humidity</p>
+                        <p id="humidity" class="font-semibold text-lg">--%</p>
+                    </div>
+                     <div>
+                        <p class="text-sm text-white/70">Wind</p>
+                        <p id="wind-speed" class="font-semibold text-lg">-- km/h</p>
+                    </div>
+                     <div class="col-span-2 sm:col-span-3">
+                        <p class="text-sm text-white/70">Air Quality (US EPA Index)</p>
+                        <p id="air-quality" class="font-semibold text-lg">--</p>
+                    </div>
+                </div>
+
+                <!-- Gemini Suggestions Section -->
+                <div id="gemini-section" class="mt-6">
+                    <button id="gemini-btn" class="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold py-2.5 px-4 rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                        ✨ Get AI-Powered Suggestions
+                    </button>
+                    <div id="gemini-loader" class="spinner mx-auto mt-4 hidden"></div>
+                    <div id="gemini-response" class="mt-4 bg-white/10 p-4 rounded-lg text-white/90 hidden whitespace-pre-wrap"></div>
+                </div>
+            </div>
+        </div>
+        <footer class="text-center text-white/40 mt-6 text-sm">
+             <div class="flex justify-center items-center gap-3 mb-2">
+                <img src="circle photo.jpg" alt="Photo of Pratyush Pathak" class="w-10 h-10 rounded-full border-2 border-white/20 object-cover">
+                <p class="text-white/70 font-medium">Made by Pratyush Pathak</p>
+            </div>
+            <p>Powered by <a href="https://www.weatherapi.com/" title="Free Weather API" class="underline hover:text-white/60">WeatherAPI.com</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Element References
+        const cityInput = document.getElementById('city-input');
+        const searchBtn = document.getElementById('search-btn');
+        const messageContainer = document.getElementById('message-container');
+        const messageText = document.getElementById('message-text');
+        const loader = document.getElementById('loader');
+        const weatherCard = document.getElementById('weather-card');
+        const geminiBtn = document.getElementById('gemini-btn');
+        const geminiLoader = document.getElementById('gemini-loader');
+        const geminiResponse = document.getElementById('gemini-response');
+        
+        // API Configuration
+        const weatherApiKey = 'e22b7cfd51cf4a699f7111109250609';
+        const weatherApiUrl = 'https://api.weatherapi.com/v1/current.json';
+        
+        // State
+        let currentWeatherData = null;
+
+        // Event Listeners
+        searchBtn.addEventListener('click', fetchWeather);
+        cityInput.addEventListener('keypress', (event) => {
+            if (event.key === 'Enter') {
+                fetchWeather();
+            }
+        });
+        geminiBtn.addEventListener('click', getGeminiSuggestions);
+
+        // Main function to fetch weather data
+        async function fetchWeather() {
+            const city = cityInput.value.trim();
+            if (!city) {
+                showMessage('Please enter a city name.');
+                return;
+            }
+
+            // Reset UI
+            showLoading(true);
+            weatherCard.classList.add('hidden', 'opacity-0', 'scale-95');
+            geminiResponse.classList.add('hidden');
+            geminiResponse.textContent = '';
+
+
+            try {
+                const response = await fetch(`${weatherApiUrl}?key=${weatherApiKey}&q=${city}&aqi=yes`);
+                
+                if (!response.ok) {
+                    if(response.status === 400) {
+                        throw new Error(`City not found. Please check the spelling and try again.`);
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                updateUI(data);
+
+            } catch (error) {
+                console.error("Fetch error:", error);
+                showMessage(error.message || 'Could not fetch weather data.');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // Function to update the UI with weather data
+        function updateUI(data) {
+            currentWeatherData = data; // Store data for Gemini API
+            messageContainer.classList.add('hidden');
+
+            document.getElementById('city-name').textContent = data.location.name;
+            document.getElementById('country-name').textContent = data.location.country;
+            document.getElementById('temperature').textContent = `${Math.round(data.current.temp_c)}°C`;
+            document.getElementById('condition').textContent = data.current.condition.text;
+            document.getElementById('feels-like').textContent = `${Math.round(data.current.feelslike_c)}°C`;
+            document.getElementById('humidity').textContent = `${data.current.humidity}%`;
+            document.getElementById('wind-speed').textContent = `${data.current.wind_kph} km/h`;
+            document.getElementById('weather-icon').src = `https:${data.current.condition.icon}`;
+            
+            const aqi = data.current.air_quality['us-epa-index'];
+            document.getElementById('air-quality').textContent = `${aqi} - ${getAqiDescription(aqi)}`;
+            
+            weatherCard.classList.remove('hidden');
+            setTimeout(() => {
+                weatherCard.classList.remove('opacity-0', 'scale-95');
+            }, 10);
+
+            updateBackground(data.current.condition.code);
+        }
+
+        // Gemini API Function
+        async function getGeminiSuggestions() {
+            if (!currentWeatherData) {
+                geminiResponse.textContent = 'Please fetch weather data first.';
+                geminiResponse.classList.remove('hidden');
+                return;
+            }
+
+            geminiLoader.classList.remove('hidden');
+            geminiBtn.disabled = true;
+            geminiResponse.classList.add('hidden');
+
+            const { location, current } = currentWeatherData;
+            
+            const userQuery = `Based on the following weather in ${location.name}, provide a short, friendly suggestion for what to wear and two suitable activities (one indoor, one outdoor if possible).
+            
+            Weather:
+            - Condition: ${current.condition.text}
+            - Temperature: ${current.temp_c}°C
+            - Feels Like: ${current.feelslike_c}°C
+            - Wind: ${current.wind_kph} km/h`;
+
+            const systemPrompt = "You are a helpful and creative local guide providing personalized weather-based advice. Format your response clearly with markdown headings for 'Clothing Suggestion' and 'Activity Ideas'.";
+            
+            // The API Key is an empty string and will be provided by the runtime environment.
+            const geminiApiKey = "";
+            const geminiApiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${geminiApiKey}`;
+
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+            };
+
+            try {
+                let response;
+                let retries = 3;
+                let delay = 1000;
+                while (retries > 0) {
+                    response = await fetch(geminiApiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) break;
+                    if (response.status === 429 || response.status >= 500) {
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                        delay *= 2;
+                        retries--;
+                    } else {
+                        throw new Error(`API Error: ${response.status} ${response.statusText}`);
+                    }
+                }
+                
+                if (!response.ok) throw new Error('Failed to get suggestions after multiple retries.');
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    geminiResponse.textContent = candidate.content.parts[0].text;
+                } else {
+                    throw new Error('Unexpected response format from Gemini API.');
+                }
+            } catch (error) {
+                console.error("Gemini API error:", error);
+                geminiResponse.textContent = 'Sorry, I couldn\'t get any suggestions right now. Please try again later.';
+            } finally {
+                geminiLoader.classList.add('hidden');
+                geminiResponse.classList.remove('hidden');
+                geminiBtn.disabled = false;
+            }
+        }
+
+
+        // Helper to get a description for the AQI value
+        function getAqiDescription(aqi) {
+            if (aqi === 1) return 'Good';
+            if (aqi === 2) return 'Moderate';
+            if (aqi === 3) return 'Unhealthy for sensitive groups';
+            if (aqi === 4) return 'Unhealthy';
+            if (aqi === 5) return 'Very Unhealthy';
+            if (aqi === 6) return 'Hazardous';
+            return 'Unknown';
+        }
+        
+        // Helper to manage loading state
+        function showLoading(isLoading) {
+            if (isLoading) {
+                messageContainer.classList.remove('hidden');
+                messageText.classList.add('hidden');
+                loader.classList.remove('hidden');
+            } else {
+                loader.classList.add('hidden');
+            }
+        }
+        
+        // Helper to show messages to the user
+        function showMessage(msg) {
+            weatherCard.classList.add('hidden');
+            messageContainer.classList.remove('hidden');
+            messageText.classList.remove('hidden');
+            messageText.textContent = msg;
+        }
+
+        // Fun addition: Update background based on weather code
+        function updateBackground(code) {
+            let color = 'bg-gray-900'; // Default
+            if (code === 1000) { // Sunny / Clear
+                color = 'bg-sky-800';
+            } else if ([1003, 1006, 1009].includes(code)) { // Cloudy
+                color = 'bg-slate-700';
+            } else if ([1063, 1180, 1183, 1186, 1189, 1192, 1195, 1240, 1243, 1246].includes(code)) { // Rain
+                color = 'bg-indigo-900';
+            } else if ([1087, 1273, 1276].includes(code)) { // Thunder
+                color = 'bg-gray-900';
+            } else if ([1066, 1114, 1117, 1210, 1213, 1216, 1219, 1222, 1225, 1255, 1258].includes(code)) { // Snow
+                color = 'bg-blue-900';
+            } else if ([1030, 1135, 1147].includes(code)) { // Mist / Fog
+                color = 'bg-gray-600';
+            }
+            
+            document.body.className = `${color} flex items-center justify-center min-h-screen p-4`;
+        }
+    </script>
+</body>
+</html>
+
